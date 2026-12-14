@@ -1,198 +1,294 @@
 --[[
     INIEGO HUB
-    Version: 1.0.0
-    Developer: INIEGO
-    Platform: Roblox Studio
+    Version: 1.1.0
+    Mobile Interface
+    Roblox Studio LocalScript
 ]]
 
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
+-- Remove previous copy when reloading
+local previous = playerGui:FindFirstChild("INIEGO_HUB")
+if previous then
+    previous:Destroy()
+end
+
 local Theme = {
-    Background = Color3.fromRGB(8, 13, 25),
-    Panel = Color3.fromRGB(16, 29, 48),
-    Accent = Color3.fromRGB(65, 200, 255),
-    Text = Color3.fromRGB(235, 247, 255),
-    Muted = Color3.fromRGB(135, 165, 190)
+    Background = Color3.fromRGB(7, 12, 24),
+    Panel = Color3.fromRGB(15, 27, 45),
+    Button = Color3.fromRGB(21, 39, 60),
+    Accent = Color3.fromRGB(55, 195, 255),
+    Text = Color3.fromRGB(235, 245, 255),
+    Muted = Color3.fromRGB(140, 165, 190),
 }
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "INIEGO_HUB"
 gui.ResetOnSpawn = false
-gui.IgnoreGuiInset = false
+gui.DisplayOrder = 10
 gui.Parent = playerGui
 
-local main = Instance.new("Frame")
-main.Name = "Main"
-main.Size = UDim2.new(0.88, 0, 0.65, 0)
-main.Position = UDim2.new(0.06, 0, 0.17, 0)
-main.BackgroundColor3 = Theme.Background
-main.BorderSizePixel = 0
-main.Parent = gui
+local function create(class, properties, parent)
+    local object = Instance.new(class)
 
-local corner = Instance.new("UICorner")
-corner.CornerRadius = UDim.new(0, 14)
-corner.Parent = main
-
-local stroke = Instance.new("UIStroke")
-stroke.Color = Theme.Accent
-stroke.Transparency = 0.45
-stroke.Thickness = 1.3
-stroke.Parent = main
-
-local header = Instance.new("TextLabel")
-header.Size = UDim2.new(1, -20, 0, 48)
-header.Position = UDim2.new(0, 10, 0, 5)
-header.BackgroundTransparency = 1
-header.Text = "INIEGO HUB  |  v1.0.0"
-header.TextColor3 = Theme.Accent
-header.Font = Enum.Font.GothamBold
-header.TextSize = 18
-header.TextXAlignment = Enum.TextXAlignment.Left
-header.Parent = main
-
-local sidebar = Instance.new("Frame")
-sidebar.Position = UDim2.new(0, 10, 0, 58)
-sidebar.Size = UDim2.new(0.32, -10, 1, -68)
-sidebar.BackgroundColor3 = Theme.Panel
-sidebar.BorderSizePixel = 0
-sidebar.Parent = main
-
-Instance.new("UICorner", sidebar).CornerRadius =
-    UDim.new(0, 10)
-
-local content = Instance.new("Frame")
-content.Position = UDim2.new(0.34, 0, 0, 58)
-content.Size = UDim2.new(0.64, -10, 1, -68)
-content.BackgroundColor3 = Theme.Panel
-content.BorderSizePixel = 0
-content.Parent = main
-
-Instance.new("UICorner", content).CornerRadius =
-    UDim.new(0, 10)
-
-local pageTitle = Instance.new("TextLabel")
-pageTitle.Size = UDim2.new(1, -20, 0, 42)
-pageTitle.Position = UDim2.new(0, 10, 0, 5)
-pageTitle.BackgroundTransparency = 1
-pageTitle.Text = "DASHBOARD"
-pageTitle.TextColor3 = Theme.Accent
-pageTitle.Font = Enum.Font.GothamBold
-pageTitle.TextSize = 16
-pageTitle.TextXAlignment = Enum.TextXAlignment.Left
-pageTitle.Parent = content
-
-local description = Instance.new("TextLabel")
-description.Size = UDim2.new(1, -20, 0, 70)
-description.Position = UDim2.new(0, 10, 0, 52)
-description.BackgroundTransparency = 1
-description.Text = "Welcome to INIEGO HUB.\nYour custom Ride a Pet interface."
-description.TextColor3 = Theme.Text
-description.Font = Enum.Font.Gotham
-description.TextSize = 13
-description.TextWrapped = true
-description.TextXAlignment = Enum.TextXAlignment.Left
-description.TextYAlignment = Enum.TextYAlignment.Top
-description.Parent = content
-
-local pages = {
-    "Dashboard",
-    "Egg Collector",
-    "Teleport",
-    "Pet System",
-    "Auto Farm",
-    "Settings"
-}
-
-local function showPage(name)
-    pageTitle.Text = string.upper(name)
-
-    if name == "Dashboard" then
-        description.Text =
-            "Welcome to INIEGO HUB.\nVersion 1.0.0 | Android-ready UI."
-    elseif name == "Egg Collector" then
-        description.Text =
-            "Egg detection and collection module.\nGame-specific integration pending."
-    elseif name == "Teleport" then
-        description.Text =
-            "Island and event destination manager.\nVerified destinations pending."
-    elseif name == "Pet System" then
-        description.Text =
-            "Pet management interface.\nSupported interactions pending."
-    elseif name == "Auto Farm" then
-        description.Text =
-            "Automation settings.\nAuthorized game integration pending."
-    elseif name == "Settings" then
-        description.Text =
-            "INIEGO HUB v1.0.0\nTheme: Dark futuristic\nAccent: Neon cyan"
+    for property, value in pairs(properties) do
+        object[property] = value
     end
 
-    TweenService:Create(
-        content,
-        TweenInfo.new(0.18),
-        {BackgroundTransparency = 0.12}
-    ):Play()
+    object.Parent = parent
+    return object
 end
 
-for index, name in ipairs(pages) do
-    local button = Instance.new("TextButton")
-    button.Name = name
-    button.Size = UDim2.new(1, -12, 0, 38)
-    button.Position = UDim2.new(0, 6, 0, 8 + (index - 1) * 44)
-    button.BackgroundColor3 = Theme.Background
-    button.Text = name
-    button.TextColor3 = Theme.Text
-    button.Font = Enum.Font.GothamMedium
-    button.TextSize = 11
-    button.TextWrapped = true
-    button.BorderSizePixel = 0
-    button.Parent = sidebar
+local main = create("Frame", {
+    Name = "Main",
+    Size = UDim2.fromScale(0.94, 0.72),
+    Position = UDim2.fromScale(0.03, 0.14),
+    BackgroundColor3 = Theme.Background,
+    BorderSizePixel = 0,
+}, gui)
 
-    Instance.new("UICorner", button).CornerRadius =
-        UDim.new(0, 7)
+create("UISizeConstraint", {
+    MinSize = Vector2.new(290, 280),
+    MaxSize = Vector2.new(700, 650),
+}, main)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 14),
+}, main)
+
+create("UIStroke", {
+    Color = Theme.Accent,
+    Transparency = 0.35,
+    Thickness = 1.5,
+}, main)
+
+-- Header
+local header = create("Frame", {
+    Size = UDim2.new(1, -16, 0, 48),
+    Position = UDim2.new(0, 8, 0, 5),
+    BackgroundTransparency = 1,
+}, main)
+
+local logo = create("TextLabel", {
+    Size = UDim2.new(1, -55, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "INIEGO HUB  |  v1.1.0",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamBold,
+    TextSize = 17,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, header)
+
+local minimize = create("TextButton", {
+    Size = UDim2.fromOffset(42, 36),
+    Position = UDim2.new(1, -42, 0, 5),
+    BackgroundColor3 = Theme.Button,
+    Text = "—",
+    TextColor3 = Theme.Text,
+    TextSize = 20,
+    Font = Enum.Font.GothamBold,
+    BorderSizePixel = 0,
+}, header)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 8),
+}, minimize)
+
+-- Main body
+local body = create("Frame", {
+    Size = UDim2.new(1, -16, 1, -62),
+    Position = UDim2.new(0, 8, 0, 57),
+    BackgroundTransparency = 1,
+}, main)
+
+-- Navigation
+local sidebar = create("ScrollingFrame", {
+    Name = "Navigation",
+    Size = UDim2.new(0.34, -5, 1, 0),
+    BackgroundColor3 = Theme.Panel,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Theme.Accent,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+}, body)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 10),
+}, sidebar)
+
+create("UIPadding", {
+    PaddingTop = UDim.new(0, 8),
+    PaddingLeft = UDim.new(0, 6),
+    PaddingRight = UDim.new(0, 6),
+    PaddingBottom = UDim.new(0, 8),
+}, sidebar)
+
+local navigationLayout = create("UIListLayout", {
+    Padding = UDim.new(0, 7),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, sidebar)
+
+-- Content
+local content = create("ScrollingFrame", {
+    Name = "Content",
+    Position = UDim2.new(0.34, 5, 0, 0),
+    Size = UDim2.new(0.66, -5, 1, 0),
+    BackgroundColor3 = Theme.Panel,
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    ScrollBarImageColor3 = Theme.Accent,
+    AutomaticCanvasSize = Enum.AutomaticSize.Y,
+    CanvasSize = UDim2.new(0, 0, 0, 0),
+}, body)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 10),
+}, content)
+
+create("UIPadding", {
+    PaddingTop = UDim.new(0, 12),
+    PaddingLeft = UDim.new(0, 12),
+    PaddingRight = UDim.new(0, 12),
+    PaddingBottom = UDim.new(0, 12),
+}, content)
+
+create("UIListLayout", {
+    Padding = UDim.new(0, 10),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+}, content)
+
+local pageTitle = create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 35),
+    BackgroundTransparency = 1,
+    Text = "DASHBOARD",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamBold,
+    TextSize = 16,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    LayoutOrder = 1,
+}, content)
+
+local description = create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 95),
+    BackgroundTransparency = 1,
+    Text = "Welcome to INIEGO HUB.\n\nYour custom mobile-friendly Roblox interface.",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.Gotham,
+    TextSize = 13,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    TextYAlignment = Enum.TextYAlignment.Top,
+    LayoutOrder = 2,
+}, content)
+
+local status = create("TextLabel", {
+    Size = UDim2.new(1, 0, 0, 45),
+    BackgroundColor3 = Theme.Button,
+    Text = "SYSTEM STATUS: INTERFACE READY",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 11,
+    TextWrapped = true,
+    LayoutOrder = 3,
+}, content)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 8),
+}, status)
+
+local pages = {
+    {
+        name = "Dashboard",
+        info = "Welcome to INIEGO HUB!\n\nVersion: 1.1.0\nInterface: Ready\nPlatform: Mobile-friendly",
+    },
+    {
+        name = "Egg Collector",
+        info = "EGG COLLECTOR\n\nEgg detection: Pending\nAuto collection: Pending\nLatest egg priority: Pending\n\nRequires verified game integration.",
+    },
+    {
+        name = "Teleport",
+        info = "TELEPORT MANAGER\n\nIsland destinations: Pending\nEvent destinations: Pending\nSecret locations: Pending\n\nOnly verified destinations will be added.",
+    },
+    {
+        name = "Pet System",
+        info = "PET SYSTEM\n\nPet management: Pending\nPet information: Pending\nPet inventory: Pending",
+    },
+    {
+        name = "Auto Farm",
+        info = "AUTO FARM\n\nFarm settings: Pending\nCollection settings: Pending\n\nAuthorized functionality only.",
+    },
+    {
+        name = "Settings",
+        info = "INIEGO HUB SETTINGS\n\nVersion: 1.1.0\nTheme: Dark futuristic\nAccent: Neon cyan\nInterface: Mobile-friendly",
+    },
+}
+
+local function showPage(page)
+    pageTitle.Text = string.upper(page.name)
+    description.Text = page.info
+
+    status.Text = "MODULE STATUS: " .. string.upper(page.name)
+
+    for _, child in ipairs(sidebar:GetChildren()) do
+        if child:IsA("TextButton") then
+            child.BackgroundColor3 =
+                child.Name == page.name
+                and Theme.Accent
+                or Theme.Button
+
+            child.TextColor3 =
+                child.Name == page.name
+                and Theme.Background
+                or Theme.Text
+        end
+    end
+
+    content.CanvasPosition = Vector2.new(0, 0)
+end
+
+for index, page in ipairs(pages) do
+    local button = create("TextButton", {
+        Name = page.name,
+        Size = UDim2.new(1, 0, 0, 42),
+        BackgroundColor3 = Theme.Button,
+        Text = page.name,
+        TextColor3 = Theme.Text,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 11,
+        TextWrapped = true,
+        BorderSizePixel = 0,
+        LayoutOrder = index,
+        AutoButtonColor = true,
+    }, sidebar)
+
+    create("UICorner", {
+        CornerRadius = UDim.new(0, 8),
+    }, button)
 
     button.Activated:Connect(function()
-        showPage(name)
+        showPage(page)
     end)
 end
 
--- Draggable window for mouse and touch
-local dragging = false
-local dragStart
-local startPosition
+-- Minimize and restore
+local minimized = false
 
-header.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPosition = main.Position
-    end
+minimize.Activated:Connect(function()
+    minimized = not minimized
+
+    body.Visible = not minimized
+    main.Size = minimized
+        and UDim2.new(0.94, 0, 0, 58)
+        or UDim2.fromScale(0.94, 0.72)
+
+    minimize.Text = minimized and "+" or "—"
 end)
 
-header.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = false
-    end
-end)
+-- Initial page
+showPage(pages[1])
 
-game:GetService("UserInputService").InputChanged:Connect(function(input)
-    if dragging and (
-        input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch
-    ) then
-        local delta = input.Position - dragStart
-        main.Position = UDim2.new(
-            startPosition.X.Scale,
-            startPosition.X.Offset + delta.X,
-            startPosition.Y.Scale,
-            startPosition.Y.Offset + delta.Y
-        )
-    end
-end)
-
-print("[INIEGO HUB] Interface initialized successfully.")
+print("[INIEGO HUB] Version 1.1.0 loaded.")
