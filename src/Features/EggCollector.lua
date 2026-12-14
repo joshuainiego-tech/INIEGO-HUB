@@ -148,7 +148,7 @@ function EggCollector.GetStatus()
         CollectionService:GetTagged(CONFIG.EggTag)
     ) do
         if isAvailable(egg) then
-            count += 1
+            count = count + 1
         end
     end
 
@@ -159,7 +159,7 @@ function EggCollector.GetStatus()
     }
 end
 
-function EggCollector.Start(onTargetChanged)
+function EggCollector.Start(onTargetChanged, onStatusChanged)
     if running then
         return
     end
@@ -188,6 +188,10 @@ function EggCollector.Start(onTargetChanged)
                 if onTargetChanged then
                     onTargetChanged(newTarget)
                 end
+            end
+
+            if onStatusChanged then
+                onStatusChanged(EggCollector.GetStatus())
             end
 
             task.wait(CONFIG.ScanInterval)

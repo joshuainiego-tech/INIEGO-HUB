@@ -6,6 +6,14 @@
 ]]
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local HubFolder = ReplicatedStorage:WaitForChild("INIEGO_HUB")
+
+local Config = require(HubFolder.Settings.Config)
+local Interface = require(HubFolder.Modules.Interface)
+local EggCollector = require(HubFolder.Features.EggCollector)
+local Teleport = require(HubFolder.Features.Teleport)
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -16,14 +24,7 @@ if previous then
     previous:Destroy()
 end
 
-local Theme = {
-    Background = Color3.fromRGB(7, 12, 24),
-    Panel = Color3.fromRGB(15, 27, 45),
-    Button = Color3.fromRGB(21, 39, 60),
-    Accent = Color3.fromRGB(55, 195, 255),
-    Text = Color3.fromRGB(235, 245, 255),
-    Muted = Color3.fromRGB(140, 165, 190),
-}
+local Theme = Config.Theme
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "INIEGO_HUB"
@@ -200,6 +201,206 @@ create("UICorner", {
     CornerRadius = UDim.new(0, 8),
 }, status)
 
+
+-- INIEGO_HATCH_PANEL
+local hatchPanel = create("Frame", {
+    Name = "HatchControlPanel",
+    Size = UDim2.new(1, 0, 0, 155),
+    BackgroundColor3 = Theme.Panel,
+    BorderSizePixel = 0,
+    LayoutOrder = 4,
+    Visible = false,
+}, content)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 10),
+}, hatchPanel)
+
+local hatchTitle = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 28),
+    Position = UDim2.new(0, 10, 0, 8),
+    BackgroundTransparency = 1,
+    Text = "EGG HATCH CONTROLS",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamBold,
+    TextSize = 13,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, hatchPanel)
+
+local countdownLabel = create("TextLabel", {
+    Name = "EggCountdown",
+    Size = UDim2.new(1, -20, 0, 25),
+    Position = UDim2.new(0, 10, 0, 61),
+    BackgroundTransparency = 1,
+    Text = "EGG TIMER: WAITING FOR GAME DATA",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, hatchPanel)
+
+local function formatEggTime(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    local hours = math.floor(seconds / 3600)
+    local minutes = math.floor((seconds % 3600) / 60)
+    local secs = seconds % 60
+    return string.format("%02d:%02d:%02d", hours, minutes, secs)
+end
+
+local function updateEggCountdown(remainingSeconds)
+    if remainingSeconds <= 0 then
+        countdownLabel.Text = "EGG TIMER: READY TO HATCH!"
+    else
+        countdownLabel.Text =
+            "EGG TIMER: " .. formatEggTime(remainingSeconds)
+    end
+end
+
+local hatchInfo = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 30),
+    Position = UDim2.new(0, 10, 0, 35),
+    BackgroundTransparency = 1,
+    Text = "Waiting for authorized hatch integration.",
+    TextColor3 = Theme.Muted,
+    Font = Enum.Font.Gotham,
+    TextSize = 11,
+    TextWrapped = true,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, hatchPanel)
+
+local instantButton = create("TextButton", {
+    Size = UDim2.new(0.48, 0, 0, 34),
+    Position = UDim2.new(0.02, 0, 0, 82),
+    BackgroundColor3 = Theme.Button,
+    Text = "INSTANT HATCH",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    BorderSizePixel = 0,
+}, hatchPanel)
+
+local fastButton = create("TextButton", {
+    Size = UDim2.new(0.48, 0, 0, 34),
+    Position = UDim2.new(0.50, 0, 0, 105),
+    BackgroundColor3 = Theme.Button,
+    Text = "FAST-FORWARD",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    BorderSizePixel = 0,
+}, hatchPanel)
+
+create("UICorner", {CornerRadius = UDim.new(0, 7)}, instantButton)
+create("UICorner", {CornerRadius = UDim.new(0, 7)}, fastButton)
+
+instantButton.Activated:Connect(function()
+    hatchInfo.Text = "Instant Hatch needs authorized server-side integration."
+    Interface.Notify(playerGui, Config.HubName,
+        "Hatch integration is not connected.", 3)
+end)
+
+fastButton.Activated:Connect(function()
+    hatchInfo.Text = "Fast-Forward needs authorized server-side integration."
+    Interface.Notify(playerGui, Config.HubName,
+        "Timer integration is not connected.", 3)
+end)
+
+-- END INIEGO_HATCH_PANEL
+
+-- INIEGO_EGG_MONITOR
+local eggMonitor = create("Frame", {
+    Name = "EggMonitorPanel",
+    Size = UDim2.new(1, 0, 0, 112),
+    BackgroundColor3 = Theme.Panel,
+    BorderSizePixel = 0,
+    LayoutOrder = 5,
+    Visible = false,
+}, content)
+
+create("UICorner", {
+    CornerRadius = UDim.new(0, 10),
+}, eggMonitor)
+
+local eggCountLabel = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 24),
+    Position = UDim2.new(0, 10, 0, 8),
+    BackgroundTransparency = 1,
+    Text = "AVAILABLE EGGS: 0",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 11,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, eggMonitor)
+
+local eggTargetLabel = create("TextLabel", {
+    Size = UDim2.new(1, -20, 0, 24),
+    Position = UDim2.new(0, 10, 0, 34),
+    BackgroundTransparency = 1,
+    Text = "NEWEST EGG: NONE",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.Gotham,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Left,
+}, eggMonitor)
+
+local monitorButton = create("TextButton", {
+    Size = UDim2.new(0.48, 0, 0, 32),
+    Position = UDim2.new(0.02, 0, 0, 68),
+    BackgroundColor3 = Theme.Button,
+    Text = "START SCAN",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    BorderSizePixel = 0,
+}, eggMonitor)
+
+local stopMonitorButton = create("TextButton", {
+    Size = UDim2.new(0.48, 0, 0, 32),
+    Position = UDim2.new(0.50, 0, 0, 68),
+    BackgroundColor3 = Theme.Button,
+    Text = "STOP SCAN",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    BorderSizePixel = 0,
+}, eggMonitor)
+
+create("UICorner", {CornerRadius = UDim.new(0, 7)}, monitorButton)
+create("UICorner", {CornerRadius = UDim.new(0, 7)}, stopMonitorButton)
+
+local function refreshEggMonitor()
+    local data = EggCollector.GetStatus()
+    eggCountLabel.Text = "AVAILABLE EGGS: " .. tostring(data.availableEggs)
+
+    if data.target then
+        eggTargetLabel.Text = "NEWEST EGG: " .. data.target.Name
+    else
+        eggTargetLabel.Text = "NEWEST EGG: NONE"
+    end
+end
+
+monitorButton.Activated:Connect(function()
+    EggCollector.Start(function(target)
+        refreshEggMonitor()
+    end, function(status)
+        refreshEggMonitor()
+    end)
+
+    refreshEggMonitor()
+    Interface.Notify(playerGui, Config.HubName,
+        "Egg monitoring started.", 2)
+end)
+
+stopMonitorButton.Activated:Connect(function()
+    EggCollector.Stop()
+    refreshEggMonitor()
+    Interface.Notify(playerGui, Config.HubName,
+        "Egg monitoring stopped.", 2)
+end)
+
+-- END INIEGO_EGG_MONITOR
+
+
 local pages = {
     {
         name = "Dashboard",
@@ -230,6 +431,8 @@ local pages = {
 local function showPage(page)
     pageTitle.Text = string.upper(page.name)
     description.Text = page.info
+    hatchPanel.Visible = page.name == "Egg Collector"
+    eggMonitor.Visible = page.name == "Egg Collector"
 
     status.Text = "MODULE STATUS: " .. string.upper(page.name)
 
@@ -271,6 +474,12 @@ for index, page in ipairs(pages) do
 
     button.Activated:Connect(function()
         showPage(page)
+        Interface.Notify(
+            playerGui,
+            Config.HubName,
+            page.name .. " opened",
+            2
+        )
     end)
 end
 

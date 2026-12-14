@@ -1,0 +1,26 @@
+{
+  "name": "INIEGO HUB",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "INIEGO_HUB": {
+        "$className": "Folder",
+        "Shared": {
+          "$path": "src/Shared"
+        }
+      }
+    },
+    "ServerScriptService": {
+      "INIEGO_HUB_Server": {
+        "$path": "src/Server"
+      }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "INIEGO_HUB_Client": {
+          "$path": "src/Client/Main.client.lua"
+        }
+      }
+    }
+  }
+}
