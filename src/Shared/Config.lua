@@ -1,9 +1,7 @@
 local Config = {}
 
 Config.Name = "INIEGO HUB"
-Config.Version = "1.3.0"
-Config.RemoteFolder = "Remotes"
-Config.RemoteFunction = "HubAction"
+Config.Version = "1.3.1"
 
 Config.Theme = {
     Background = Color3.fromRGB(7, 12, 24),
